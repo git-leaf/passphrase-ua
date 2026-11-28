@@ -16,7 +16,8 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["lib/**"],
-      thresholds: { lines: 90 },
+      // Per file, so an untested new module fails however large lib/ grows
+      thresholds: { lines: 90, perFile: true },
     },
   },
 })
