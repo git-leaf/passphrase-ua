@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest"
-import { randomInts, type RandomBytes } from "../secure-random"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { cryptoRandomBytes, randomInts, type RandomBytes } from "../secure-random"
 
 /** A byte source that hands out the given bytes in order. */
 function fixedBytes(...values: number[]): RandomBytes {
@@ -46,5 +46,26 @@ describe("randomInts", () => {
   it("rejects a max outside 1..2^32", () => {
     expect(() => randomInts(1, 0)).toThrow(RangeError)
     expect(() => randomInts(1, 2 ** 32 + 1)).toThrow(RangeError)
+  })
+
+  it("rejects a count that is negative or not an integer", () => {
+    expect(() => randomInts(-1, 10)).toThrow(RangeError)
+    expect(() => randomInts(1.5, 10)).toThrow(RangeError)
+  })
+})
+
+describe("cryptoRandomBytes", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it("throws instead of falling back when Web Crypto has no getRandomValues", () => {
+    vi.stubGlobal("crypto", {})
+
+    expect(() => cryptoRandomBytes(new Uint8Array(1))).toThrow("Web Crypto API not available")
+  })
+
+  it("restores the platform CSPRNG after the stub", () => {
+    expect(globalThis.crypto.getRandomValues).toBeTypeOf("function")
   })
 })
