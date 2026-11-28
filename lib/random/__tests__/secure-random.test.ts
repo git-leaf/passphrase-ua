@@ -52,20 +52,25 @@ describe("randomInts", () => {
     expect(() => randomInts(-1, 10)).toThrow(RangeError)
     expect(() => randomInts(1.5, 10)).toThrow(RangeError)
   })
+
+  it("returns no integers for a count of zero", () => {
+    expect(randomInts(0, 10)).toEqual([])
+  })
 })
 
 describe("cryptoRandomBytes", () => {
+  // Restores the stub even when an assertion fails first
   afterEach(() => {
     vi.unstubAllGlobals()
   })
 
   it("throws instead of falling back when Web Crypto has no getRandomValues", () => {
+    const platformCrypto = globalThis.crypto
     vi.stubGlobal("crypto", {})
 
     expect(() => cryptoRandomBytes(new Uint8Array(1))).toThrow("Web Crypto API not available")
-  })
 
-  it("restores the platform CSPRNG after the stub", () => {
-    expect(globalThis.crypto.getRandomValues).toBeTypeOf("function")
+    vi.unstubAllGlobals()
+    expect(globalThis.crypto).toBe(platformCrypto)
   })
 })
